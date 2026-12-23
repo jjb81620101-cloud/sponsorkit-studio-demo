@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SponsorKit Studio — Live Interactive Demo</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --kit-bg: #ffffff;
+    --kit-surface: #f8fafc;
+    --kit-text: #0f172a;
+    --kit-muted: #475569;
+    --kit-border: #e2e8f0;
+    --kit-header-bg: #0f172a;
+    --kit-header-text: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .cta-bar {
+    background: linear-gradient(90deg, #312e81, #4f46e5);
+    color: #ffffff;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .cta-btn {
+    background: #ffffff;
+    color: #312e81;
+    text-decoration: none;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .cta-btn:hover { opacity: 0.92; }
+  .topbar {
+    height: 54px;
+    background: #020617;
+    border-bottom: 1px solid var(--panel-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+  }
+  .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 11px; background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.4); padding: 2px 8px; border-radius: 999px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; }
+  button, select {
+    font-family: inherit; font-size: 13px; border-radius: 8px; border: 1px solid var(--panel-border);
+    background: var(--panel); color: var(--text); padding: 7px 12px; cursor: pointer;
+  }
+  button.locked { background: #334155; color: #cbd5e1; }
+  .workspace { display: grid; grid-template-columns: 360px 1fr; flex: 1; }
+  .editor {
+    background: var(--panel); border-right: 1px solid var(--panel-border); padding: 18px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .group { background: rgba(15,23,42,0.55); border: 1px solid var(--panel-border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .group h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #a5b4fc; }
+  label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  input, textarea { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 7px; padding: 8px 10px; color: #f8fafc; font-family: inherit; font-size: 13px; }
+  textarea { resize: vertical; min-height: 70px; }
+  .preview-pane { padding: 28px; background: #0b1120; display: flex; justify-content: center; align-items: flex-start; }
+  .kit-sheet { width: 100%; max-width: 820px; background: var(--kit-bg); color: var(--kit-text); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.45); border: 1px solid var(--kit-border); }
+  .kit-sheet[data-theme="editorial"] { --kit-bg: #0f172a; --kit-surface: #1e293b; --kit-text: #f8fafc; --kit-muted: #94a3b8; --kit-border: #334155; --kit-header-bg: #020617; --kit-header-text: #ffffff; }
+  .kit-sheet[data-theme="warm"] { --kit-bg: #fffbf5; --kit-surface: #fef3c7; --kit-text: #292524; --kit-muted: #57534e; --kit-border: #fde68a; --kit-header-bg: #451a03; --kit-header-text: #fffbeb; }
+  .kit-header { background: var(--kit-header-bg); color: var(--kit-header-text); padding: 34px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; border-bottom: 4px solid var(--accent); }
+  .kit-name { font-size: 28px; font-weight: 800; }
+  .kit-tagline { font-size: 15px; opacity: 0.85; margin-top: 4px; }
+  .kit-contact { background: var(--accent); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 14px; }
+  .kit-body { padding: 32px 34px; display: flex; flex-direction: column; gap: 26px; }
+  .kit-sec-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat-box { background: var(--kit-surface); border: 1px solid var(--kit-border); border-radius: 12px; padding: 16px; }
+  .stat-val { font-size: 24px; font-weight: 800; }
+  .stat-lbl { font-size: 12px; color: var(--kit-muted); margin-top: 2px; }
+  .demo-bars { display: flex; flex-direction: column; gap: 10px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .bar-track { height: 9px; background: var(--kit-surface); border: 1px solid var(--kit-border); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .brands-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .brand-chip { background: var(--kit-surface); border: 1px solid var(--kit-border); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .rate-table { width: 100%; border-collapse: collapse; }
+  .rate-table th, .rate-table td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--kit-border); font-size: 14px; }
+  .rate-price { font-weight: 800; color: var(--accent); text-align: right !important; white-space: nowrap; }
+  @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <div class="cta-bar">
+    <span><strong>SponsorKit Studio</strong> — Interactive Demo (PDF &amp; Standalone HTML Export unlocked in Full Offline Version)</span>
+    <a class="cta-btn" href="https://jjb816.gumroad.com/l/sponsorkit-studio" target="_blank" rel="noopener">Get Full Offline Tool — $9 →</a>
+  </div>
+  <header class="topbar">
+    <div class="brand"><span>SponsorKit Studio</span><span class="badge">Live Demo</span></div>
+    <div class="toolbar">
+      <select id="presetSelect">
+        <option value="tech">Preset: YouTube Tech</option>
+        <option value="newsletter">Preset: Indie Newsletter</option>
+        <option value="podcast">Preset: SaaS Podcast</option>
+      </select>
+      <select id="themeSelect">
+        <option value="clean">Studio Light</option>
+        <option value="editorial">Editorial Dark</option>
+        <option value="warm">Creator Warm</option>
+      </select>
+      <input type="color" id="accentPicker" value="#6366f1" style="width:36px;height:32px;padding:2px;">
+      <button class="locked" onclick="unlockMsg()">🔒 Export HTML</button>
+      <button class="locked" onclick="unlockMsg()">🔒 Save PDF</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="editor">
+      <div class="group">
+        <h3>Try Live Editing</h3>
+        <label>Creator Name <input id="inName"></label>
+        <label>Tagline <input id="inTagline"></label>
+        <label>Bio <textarea id="inBio"></textarea></label>
+        <label>Past Sponsors <input id="inBrands"></label>
+      </div>
+      <div class="group">
+        <h3>Full Version ($9 One-Time)</h3>
+        <p style="font-size:13px;color:#cbd5e1;line-height:1.5;">Includes 100% offline HTML/CSS/JS app, unlimited custom stats/rate packages, JSON backup/import, standalone HTML export, and clean Print-to-PDF.</p>
+        <a class="cta-btn" style="text-align:center;" href="https://jjb816.gumroad.com/l/sponsorkit-studio" target="_blank" rel="noopener">Buy on Gumroad ($9) →</a>
+      </div>
+    </section>
+    <section class="preview-pane">
+      <article class="kit-sheet" id="kitSheet" data-theme="clean"></article>
+    </section>
+  </main>
+<script>
+const PRESETS = {
+  tech: { theme:"clean", accent:"#6366f1", name:"Alex Rivera", tagline:"Tech & Indie Dev Creator • @alexbuilds", email:"sponsors@alexrivera.dev", bio:"I help developer tools and SaaS brands reach 125,000+ software engineers and technical founders through high-retention YouTube deep dives and weekly newsletter breakdowns.", brands:"Linear, Vercel, Raycast, Supabase, Notion", stats:[{value:"125K+",label:"YouTube Subs"},{value:"1.4M",label:"Monthly Views"},{value:"8.4%",label:"Avg Engagement"},{value:"32K",label:"Newsletter"}], demos:[{label:"United States & Canada",pct:54},{label:"Europe",pct:28},{label:"Asia-Pacific",pct:18}], rates:[{pkg:"Dedicated YouTube Integration",desc:"60–90s mid-roll segment + pinned link",price:"$2,500"},{pkg:"Newsletter Primary Sponsor",desc:"Top banner + 120-word spotlight",price:"$650"},{pkg:"Full Launch Bundle",desc:"YouTube + Newsletter + Social Thread",price:"$3,200"}] },
+  newsletter: { theme:"warm", accent:"#d97706", name:"The Morning Brief", tagline:"Curated AI & Design Digest • 48,000+ Readers", email:"ads@morningbrief.co", bio:"Read twice weekly by product designers, startup operators, and creative directors looking for practical tools and workflows.", brands:"Figma, Framer, Pitch, Readwise, Loom", stats:[{value:"48.5K",label:"Subscribers"},{value:"51.2%",label:"Open Rate"},{value:"4.8%",label:"Avg CTR"},{value:"2x/wk",label:"Cadence"}], demos:[{label:"Designers & Creatives",pct:46},{label:"Founders & PMs",pct:36},{label:"Developers",pct:18}], rates:[{pkg:"Primary Issue Takeover",desc:"Top logo + 150-word feature + CTA",price:"$950"},{pkg:"Classified Tool Link",desc:"2-line featured mention",price:"$250"}] },
+  podcast: { theme:"editorial", accent:"#10b981", name:"Ship It Weekly", tagline:"Bootstrapped SaaS & Product Podcast", email:"hello@shipitweekly.fm", bio:"Weekly candid conversations with bootstrapped founders and design engineers building profitable internet businesses.", brands:"Stripe, Paddle, PostHog, Cron, SavvyCal", stats:[{value:"42K",label:"Downloads / Ep"},{value:"88%",label:"Completion"},{value:"180+",label:"Episodes"},{value:"4.9★",label:"Rating"}], demos:[{label:"Ages 25–44",pct:76},{label:"North America & Europe",pct:81},{label:"Founder / Senior",pct:64}], rates:[{pkg:"Pre-Roll Host Read",desc:"30s intro + show notes link",price:"$800"},{pkg:"Mid-Roll Deep Read",desc:"60s prime placement",price:"$1,350"}] }
+};
+let state = structuredClone(PRESETS.tech);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function render() {
+  document.documentElement.style.setProperty("--accent", state.accent);
+  const sheet = document.getElementById("kitSheet");
+  sheet.setAttribute("data-theme", state.theme);
+  const brands = state.brands.split(",").map(s=>s.trim()).filter(Boolean);
+  sheet.innerHTML = `<div class="kit-header"><div><div class="kit-name">${esc(state.name)}</div><div class="kit-tagline">${esc(state.tagline)}</div></div><a class="kit-contact" href="mailto:${esc(state.email)}">Book a Partnership</a></div><div class="kit-body"><section><div class="kit-sec-title">About &amp; Audience</div><p style="font-size:15px;line-height:1.6;">${esc(state.bio)}</p></section><section><div class="kit-sec-title">Audience Reach</div><div class="stats-grid">${state.stats.map(s=>`<div class="stat-box"><div class="stat-val">${esc(s.value)}</div><div class="stat-lbl">${esc(s.label)}</div></div>`).join("")}</div></section><section><div class="kit-sec-title">Audience Breakdown</div><div class="demo-bars">${state.demos.map(d=>`<div><div class="bar-meta"><span>${esc(d.label)}</span><span>${d.pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${d.pct}%"></div></div></div>`).join("")}</div></section><section><div class="kit-sec-title">Past Partners</div><div class="brands-wrap">${brands.map(b=>`<span class="brand-chip">${esc(b)}</span>`).join("")}</div></section><section><div class="kit-sec-title">Sponsorship Rate Card</div><table class="rate-table"><tbody>${state.rates.map(r=>`<tr><td><strong>${esc(r.pkg)}</strong></td><td>${esc(r.desc)}</td><td class="rate-price">${esc(r.price)}</td></tr>`).join("")}</tbody></table></section></div>`;
+}
+function syncInputs() {
+  document.getElementById("themeSelect").value = state.theme;
+  document.getElementById("accentPicker").value = state.accent;
+  document.getElementById("inName").value = state.name;
+  document.getElementById("inTagline").value = state.tagline;
+  document.getElementById("inBio").value = state.bio;
+  document.getElementById("inBrands").value = state.brands;
+}
+document.getElementById("presetSelect").onchange = e => { state = structuredClone(PRESETS[e.target.value]); syncInputs(); render(); };
+document.getElementById("themeSelect").onchange = e => { state.theme = e.target.value; render(); };
+document.getElementById("accentPicker").oninput = e => { state.accent = e.target.value; render(); };
+["inName","inTagline","inBio","inBrands"].forEach(id => {
+  document.getElementById(id).oninput = e => {
+    const k = {inName:"name",inTagline:"tagline",inBio:"bio",inBrands:"brands"}[id];
+    state[k] = e.target.value; render();
+  };
+});
+function unlockMsg() {
+  if (confirm("PDF & Standalone HTML Export are included in the $9 Full Offline Version on Gumroad. Open product page?")) {
+    window.open("https://jjb816.gumroad.com/l/sponsorkit-studio", "_blank");
+  }
+}
+syncInputs(); render();
+</script>
+</body>
+</html>
